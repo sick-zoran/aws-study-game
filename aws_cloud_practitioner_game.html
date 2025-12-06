@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>AWS Cloud Practitioner Essentials — Study Game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+  body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#0f172a; color:#e6eef8; margin:0; padding:20px;}
+  .container{max-width:920px;margin:0 auto;background:#071133;border-radius:12px;padding:20px;box-shadow:0 8px 30px rgba(2,6,23,0.6);}
+  h1{margin:0 0 8px;font-size:22px;color:#fff;}
+  p.lead{margin:0 0 16px;color:#d0e6ff;}
+  #startBtn, #restartBtn, #submitBtn{background:#06b6d4;border:none;padding:10px 16px;border-radius:8px;color:#012;cursor:pointer;font-weight:600;}
+  #startBtn:hover,#restartBtn:hover,#submitBtn:hover{opacity:0.95}
+  .question{background:#081233;padding:14px;border-radius:8px;margin-top:12px;border:1px solid rgba(255,255,255,0.03);}
+  .qtitle{font-weight:700;color:#c8f1ff}
+  .choices{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+  label.choice{display:flex;align-items:center;gap:10px;background:#031028;padding:8px;border-radius:6px;cursor:pointer;border:1px solid rgba(255,255,255,0.02)}
+  input[type="radio"]{accent-color:#06b6d4; width:18px;height:18px;}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#9fc7e6}
+  .scorebox{background:#001427;padding:10px;border-radius:8px;margin-top:16px;color:#bfeafb}
+  footer{margin-top:18px;color:#8fb6d6;font-size:13px}
+  .hidden{display:none}
+  .explain{margin-top:8px;color:#bcdff0;background:#012033;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.02)}
+  .small{font-size:13px;color:#9fc7e6}
+  .center{display:flex;gap:8px;align-items:center}
+  .share{margin-left:auto}
+  @media (max-width:640px){body{padding:12px}.container{padding:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>AWS Cloud Practitioner Essentials — Study Game</h1>
+  <p class="lead">Instructions: Answer the questions below. After finishing, press "Submit answers" to see your score and short explanations. There are 30 questions drawn from topics studied: cloud economics, free tier, pricing models, pricing calculator, cost explorer, virtualization, shared responsibility, VPC & networking, AMIs, security & monitoring, and Well-Architected principles.</p>
+
+  <div id="gameArea" class="hidden">
+    <div id="questions"></div>
+    <div class="meta">
+      <div class="small">Questions: <span id="qCount">0</span></div>
+      <div class="center">
+        <button id="submitBtn">Submit answers</button>
+        <button id="restartBtn" class="hidden" style="margin-left:8px;background:#7c3aed;color:#fff">Restart</button>
+      </div>
+    </div>
+    <div id="result" class="scorebox hidden"></div>
+  </div>
+
+  <div id="introArea">
+    <div class="small">Game author: generated for IT335 practice. Playable offline in your browser — just open the file.</div>
+    <div style="height:12px"></div>
+    <div class="center" style="gap:12px">
+      <button id="startBtn">Start game</button>
+      <div class="share small">Tip: Press Submit when done to review answers and explanations.</div>
+    </div>
+  </div>
+
+  <footer>
+    <div>Made for IT 335 — AWS Cloud Practitioner study. Contains 30 multiple-choice questions.</div>
+  </footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "AWS uses the term ____ to refer to a location that houses a cluster of data centers.",
+    choices: ["Edge location","Region","Availability Zone","Facility"],
+    a: 1,
+    explain: "A Region is a physical location around the world that contains multiple Availability Zones (data center clusters)."
+  },
+  {
+    q: "Which AWS tool is used to estimate costs for a proposed architecture?",
+    choices: ["Cost Explorer","AWS Pricing Calculator","Trusted Advisor","AWS Budgets"],
+    a: 1,
+    explain: "The AWS Pricing Calculator helps estimate costs for services and configurations before deployment."
+  },
+  {
+    q: "Which pricing model lets you pay only for what you use without long-term commitments?",
+    choices: ["Reserved Instances","Spot Instances","Pay-as-you-go","Savings Plans"],
+    a: 2,
+    explain: "Pay-as-you-go (on-demand) charges only for actual usage, giving flexibility without long-term commitments."
+  },
+  {
+    q: "Which of these is part of the AWS Free Tier '12 months free' offering?",
+    choices: ["750 hours/month of t2/t3.micro EC2","Unlimited S3 storage","Unlimited Lambda requests","100 TB data transfer out"],
+    a: 0,
+    explain: "The 12-month free tier includes 750 hours/month of t2/t3.micro instances (Linux/Windows), within limits."
+  },
+  {
+    q: "Which AWS tool helps visualize and analyze your AWS costs over time?",
+    choices: ["AWS Pricing Calculator","Cost Explorer","CloudWatch","IAM Access Analyzer"],
+    a: 1,
+    explain: "AWS Cost Explorer provides reports and visualizations of historical costs and usage."
+  },
+  {
+    q: "Which hypervisor type does AWS use in its data centers?",
+    choices: ["Type 2 (hosted) hypervisor","Type 1 (bare-metal) hypervisor","Emulated hypervisor","Container-only runtime"],
+    a: 1,
+    explain: "AWS uses Type 1 hypervisors (e.g., KVM) that run directly on the hardware to host VMs."
+  },
+  {
+    q: "In the AWS Shared Responsibility Model, what is AWS responsible for?",
+    choices: ["Customer data","Guest OS patching","Physical security of data centers","Application-level access controls"],
+    a: 2,
+    explain: "AWS manages security of the cloud: physical infrastructure, hardware, host OS, and virtualization layers."
+  },
+  {
+    q: "What must customers manage under IaaS (e.g., EC2) in the shared responsibility model?",
+    choices: ["Physical data center access","Hypervisor software","Guest OS, patches, and application security","Cable maintenance"],
+    a: 2,
+    explain: "Customers are responsible for the guest OS, applications, patches, and data when using IaaS services."
+  },
+  {
+    q: "Which account should you protect with multi-factor authentication and use sparingly?",
+    choices: ["An IAM role","The root account","A developer's IAM user","A service-linked role"],
+    a: 1,
+    explain: "The AWS root account has full privileges — enable MFA and avoid using root for everyday tasks."
+  },
+  {
+    q: "What does an Amazon Machine Image (AMI) provide?",
+    choices: ["Physical server hardware","A networking gateway","A template containing OS and software to launch instances","A DNS service"],
+    a: 2,
+    explain: "An AMI is a template containing the software configuration (OS, apps, settings) for an EC2 instance."
+  },
+  {
+    q: "Which VPC component enables instances in a subnet to access the Internet and be reached from it?",
+    choices: ["NAT Gateway","Internet Gateway (IGW)","Route 53","VPC Endpoint"],
+    a: 1,
+    explain: "An Internet Gateway (IGW) attached to a VPC allows communication between instances and the Internet."
+  },
+  {
+    q: "If you want private instances to reach the internet to download updates but prevent inbound access, which do you use?",
+    choices: ["Internet Gateway","Elastic IP","NAT Gateway","VPC Peering"],
+    a: 2,
+    explain: "A NAT Gateway allows private instances to initiate outbound traffic while preventing inbound connections."
+  },
+  {
+    q: "Which endpoint type creates an elastic network interface in your subnet to connect to AWS services privately?",
+    choices: ["Gateway endpoint","Interface endpoint","Direct Connect","ClassicLink"],
+    a: 1,
+    explain: "Interface endpoints (powered by AWS PrivateLink) create ENIs in subnets for private connectivity to services."
+  },
+  {
+    q: "Which AWS service helps detect threats and suspicious activity in your AWS accounts and workloads?",
+    choices: ["AWS WAF","Amazon GuardDuty","AWS Shield","AWS Config"],
+    a: 1,
+    explain: "Amazon GuardDuty is a threat detection service that continuously monitors for malicious activity and unauthorized behavior."
+  },
+  {
+    q: "Which service helps find and protect sensitive data in S3 (like PII)?",
+    choices: ["AWS Macie","AWS Inspector","AWS Shield","AWS Config"],
+    a: 0,
+    explain: "Amazon Macie uses ML to discover, classify, and protect sensitive data in S3."
+  },
+  {
+    q: "Which service helps automate patching, run commands, and manage fleets of EC2 instances?",
+    choices: ["AWS Systems Manager (SSM)","AWS Lambda","AWS Config","AWS Budgets"],
+    a: 0,
+    explain: "AWS Systems Manager provides operational tooling — run command, Patch Manager, Inventory and more."
+  },
+  {
+    q: "Which tool evaluates and recommends security best practices across your AWS accounts?",
+    choices: ["AWS Config","AWS Trusted Advisor","AWS Security Hub","AWS Inspector"],
+    a: 2,
+    explain: "AWS Security Hub aggregates findings from multiple services and provides a central view of security posture."
+  },
+  {
+    q: "Which pricing approach gives the deepest discounts in exchange for a 1- or 3-year commitment?",
+    choices: ["On-demand","Savings Plans / Reserved Instances","Spot Instances","Free Tier"],
+    a: 1,
+    explain: "Reserved Instances and Savings Plans provide significant cost savings for capacity commitments."
+  },
+  {
+    q: "Which AWS feature helps optimize costs and suggests rightsizing recommendations for EC2?",
+    choices: ["Cost Explorer Rightsizing","AWS Shield","CloudWatch Logs","IAM Access Analyzer"],
+    a: 0,
+    explain: "Cost Explorer includes a rightsizing tool to identify idle or oversized instances and recommend savings."
+  },
+  {
+    q: "Which service would you use to distribute static content globally from edge locations?",
+    choices: ["AWS CloudTrail","AWS CloudFront","AWS Global Accelerator","AWS S3 Glacier"],
+    a: 1,
+    explain: "Amazon CloudFront is a CDN that caches and serves content from edge locations worldwide."
+  },
+  {
+    q: "Which of the following is NOT a Well-Architected Framework pillar?",
+    choices: ["Security","Cost Optimization","Performance Efficiency","Server Size"],
+    a: 3,
+    explain: "Server Size is not a pillar. The five/six pillars include operational excellence, security, reliability, performance efficiency, cost optimization (and sustainability)."
+  },
+  {
+    q: "What is AWS IAM used for?",
+    choices: ["Managing identities, users, roles, and permissions","Managing EC2 instance types","Creating AMIs","Monitoring costs"],
+    a: 0,
+    explain: "AWS Identity and Access Management (IAM) controls who can do what in your AWS environment."
+  },
+  {
+    q: "Which tool provides logs of API calls and changes across your AWS account for auditing?",
+    choices: ["CloudWatch Events","AWS CloudTrail","AWS Config","GuardDuty"],
+    a: 1,
+    explain: "AWS CloudTrail records API calls and user activity for auditing and forensic analysis."
+  },
+  {
+    q: "Which storage class is best for long-term archival with infrequent access?",
+    choices: ["S3 Standard","S3 Intelligent-Tiering","S3 Glacier","EBS General Purpose"],
+    a: 2,
+    explain: "S3 Glacier is designed for long-term archival and lower-cost storage with retrieval options."
+  },
+  {
+    q: "Which connectivity option provides a private, dedicated network connection from on-premises to AWS?",
+    choices: ["Site-to-Site VPN","VPC Peering","Direct Connect","Transit Gateway"],
+    a: 2,
+    explain: "AWS Direct Connect establishes a private, high-bandwidth, low-latency connection between your datacenter and AWS."
+  },
+  {
+    q: "What is the recommended way to manage daily administrative tasks instead of using the root account?",
+    choices: ["Create IAM users and roles with least privilege","Share the root password among admins","Use root for scripting","Use EC2 instance credentials"],
+    a: 0,
+    explain: "Create IAM users/roles with MFA and least privilege; only use root for account-level tasks sparingly."
+  },
+  {
+    q: "Which AWS service helps you automate infrastructure as code and deploy resources repeatedly?",
+    choices: ["AWS CloudFormation","AWS OpsWorks","AWS Batch","Elastic Beanstalk"],
+    a: 0,
+    explain: "AWS CloudFormation enables infrastructure as code templates to deploy and manage stacks of resources."
+  },
+  {
+    q: "Which service protects applications from Distributed Denial of Service (DDoS) attacks?",
+    choices: ["AWS Shield","AWS Macie","AWS WAF","AWS Inspector"],
+    a: 0,
+    explain: "AWS Shield (Standard/Advanced) provides DDoS protection for AWS resources; WAF helps protect web apps from malicious requests."
+  },
+  {
+    q: "When designing resilient systems across AWS, what should you use to avoid single points of failure?",
+    choices: ["Single Availability Zone only","Multiple Availability Zones and Regions","Only local backups","One large EC2 instance"],
+    a: 1,
+    explain: "Use multiple AZs (and possibly Regions) to increase resilience and avoid single points of failure."
+  },
+  {
+    q: "Which AWS service can automate detection of cost anomalies with alerts?",
+    choices: ["AWS Budgets / Cost Anomaly Detection","AWS Config","CloudWatch Alarms","AWS Inspector"],
+    a: 0,
+    explain: "Cost Anomaly Detection in AWS Cost Management can identify unexpected spending and send alerts."
+  }
+];
+
+function renderQuestions(){
+  const qArea = document.getElementById('questions');
+  qArea.innerHTML = '';
+  QUESTIONS.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.id = 'q'+idx;
+    let inner = `<div class="qtitle">Q${idx+1}. ${item.q}</div><div class="choices">`;
+    item.choices.forEach((c, ci) => {
+      inner += `<label class="choice"><input type="radio" name="q${idx}" value="${ci}"> <span>${String.fromCharCode(65+ci)}. ${c}</span></label>`;
+    });
+    inner += '</div><div class="explain hidden" id="exp'+idx+'"></div>';
+    div.innerHTML = inner;
+    qArea.appendChild(div);
+  });
+  document.getElementById('qCount').textContent = QUESTIONS.length;
+}
+
+document.getElementById('startBtn').addEventListener('click', ()=> {
+  renderQuestions();
+  document.getElementById('introArea').classList.add('hidden');
+  document.getElementById('gameArea').classList.remove('hidden');
+});
+
+document.getElementById('submitBtn').addEventListener('click', ()=>{
+  let score = 0;
+  const total = QUESTIONS.length;
+  QUESTIONS.forEach((item, idx) => {
+    const sel = document.querySelector('input[name="q'+idx+'"]:checked');
+    const explEl = document.getElementById('exp'+idx);
+    if(sel && parseInt(sel.value,10) === item.a){
+      score++;
+      explEl.innerHTML = '<strong>Correct.</strong> ' + item.explain;
+    } else {
+      const user = sel ? sel.value : 'no answer';
+      const correctText = item.choices[item.a];
+      explEl.innerHTML = '<strong>Answer:</strong> ' + String.fromCharCode(65+item.a) + '. ' + correctText + '<br>' + item.explain;
+    }
+    explEl.classList.remove('hidden');
+  });
+  const pct = Math.round((score/total)*100);
+  const res = document.getElementById('result');
+  res.innerHTML = `<strong>Your score: ${score} / ${total} (${pct}%)</strong><br><div class="small" style="margin-top:8px">Review each question's explanation below to learn more. Good work!</div>`;
+  res.classList.remove('hidden');
+  document.getElementById('submitBtn').classList.add('hidden');
+  document.getElementById('restartBtn').classList.remove('hidden');
+  // scroll to results
+  res.scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  // reset
+  QUESTIONS.forEach((_, idx) => {
+    const sel = document.querySelector('input[name="q'+idx+'"]:checked');
+    if(sel) sel.checked = false;
+    const explEl = document.getElementById('exp'+idx);
+    if(explEl) { explEl.classList.add('hidden'); explEl.innerHTML = ''; }
+  });
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('submitBtn').classList.remove('hidden');
+  document.getElementById('restartBtn').classList.add('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
